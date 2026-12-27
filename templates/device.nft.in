@@ -1,0 +1,24 @@
+table inet stern_device
+flush table inet stern_device
+table inet stern_device {
+ chain input {
+  type filter hook input priority filter + 10; policy drop;
+  iifname "lo" accept
+  iifname "uplink" ct state established,related accept
+ }
+ chain forward {
+  type filter hook forward priority filter + 10; policy drop;
+  ct state invalid drop
+  iifname "tailscale0" oifname "uplink" ip saddr @TAILNET_CIDR@ ip daddr @VPN_IP@ counter accept
+  iifname "uplink" oifname "tailscale0" ip saddr @VPN_IP@ ip daddr @TAILNET_CIDR@ counter accept
+  counter drop
+ }
+ chain inbound {
+  type nat hook prerouting priority dstnat; policy accept;
+  iifname "tailscale0" ip saddr @TAILNET_CIDR@ ip daddr @NODE_IP@ counter dnat ip to @VPN_IP@
+ }
+ chain outbound {
+  type nat hook postrouting priority srcnat; policy accept;
+  oifname "tailscale0" ip saddr @VPN_IP@ counter snat ip to @NODE_IP@
+ }
+}

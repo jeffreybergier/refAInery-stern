@@ -1,0 +1,39 @@
+connections {
+  @VPN_ID@ {
+    version = 1
+    local_addrs = @GATEWAY_IP@
+    remote_addrs = @CLIENT_PUBLIC_IP@
+    proposals = aes256-sha1-modp2048,aes128-sha1-modp2048,aes256-sha1-modp1024,aes128-sha1-modp1024
+    encap = yes
+    dpd_delay = 30s
+    dpd_timeout = 100s
+    pools = @VPN_ID@
+    local {
+      auth = psk
+      id = @GATEWAY_IP@
+    }
+    remote {
+      auth = psk
+    }
+    remote-xauth {
+      auth = xauth-generic
+      xauth_id = @VPN_ID@
+    }
+    children {
+      @VPN_CHILD@ {
+        local_ts = @TAILNET_CIDR@
+        reqid = @REQID@
+        remote_ts = dynamic
+        esp_proposals = aes256-sha1,aes128-sha1
+        dpd_action = clear
+      }
+    }
+  }
+}
+pools {
+  @VPN_ID@ {
+    addrs = @VPN_IP@/32
+    dns = @MAGIC_DNS@
+    28674 = @TAILNET_DOMAIN@
+  }
+}

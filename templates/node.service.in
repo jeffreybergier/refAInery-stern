@@ -1,0 +1,17 @@
+[Unit]
+Description=STERN logical device %i (manual prototype)
+Requires=stern-@DEVICE@-net.service
+After=stern-@DEVICE@-net.service
+
+[Service]
+Type=notify
+NetworkNamespacePath=/run/netns/%i
+StateDirectory=stern/%i
+StateDirectoryMode=0700
+RuntimeDirectory=stern/%i
+RuntimeDirectoryMode=0700
+UMask=0077
+BindReadOnlyPaths=/etc/stern/%i/resolv.conf:/etc/resolv.conf
+InaccessiblePaths=-/var/lib/tailscale -/run/tailscale
+ExecStart=/usr/sbin/tailscaled --statedir=/var/lib/stern/%i --state=/var/lib/stern/%i/tailscaled.state --socket=/run/stern/%i/tailscaled.sock --tun=tailscale0 --port=41641
+TimeoutStartSec=30

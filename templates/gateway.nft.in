@@ -1,0 +1,29 @@
+#!/usr/sbin/nft -f
+# Replace only our table. Never flush Tailscale's rules.
+table inet stern
+flush table inet stern
+table inet stern {
+    chain input {
+        type filter hook input priority filter + 10; policy drop;
+        ip saddr @VPN_IP@ counter drop
+        iifname "@HOST_VETH@" counter drop
+        iifname "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+        meta l4proto { icmp, ipv6-icmp } accept
+        iifname "tailscale0" tcp dport 22 counter accept
+        iifname "@WAN@" ip daddr @GATEWAY_IP@ udp dport { 500, 4500, 41641 } counter accept
+        counter drop
+    }
+    chain forward {
+        type filter hook forward priority filter + 10; policy drop;
+        iifname "@WAN@" oifname "@HOST_VETH@" ipsec in reqid @REQID@ ip saddr @VPN_IP@ ip daddr @TAILNET_CIDR@ counter accept
+        iifname "@HOST_VETH@" oifname "@WAN@" ipsec out reqid @REQID@ ip saddr @TAILNET_CIDR@ ip daddr @VPN_IP@ counter accept
+        iifname "@HOST_VETH@" oifname "@WAN@" ip saddr @LINK_NODE@ ip daddr != { @EXCLUDED_DESTINATIONS@ } meta l4proto { udp, tcp } ct state { new, established } counter accept
+        iifname "@WAN@" oifname "@HOST_VETH@" ip daddr @LINK_NODE@ ct state established,related counter accept
+    }
+    chain device_nat {
+        type nat hook postrouting priority srcnat + 10; policy accept;
+        iifname "@HOST_VETH@" oifname "@WAN@" ip saddr @LINK_NODE@ masquerade
+    }
+}

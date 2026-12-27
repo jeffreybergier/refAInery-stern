@@ -1,0 +1,19 @@
+# Keep site-specific files outside the source tree.
+/local/
+/private/
+/build/
+/rendered/
+/state/
+.env*
+*.conf
+*.nft
+*.service
+*.mobileconfig
+*.state*
+*.key
+*.pem
+*.p12
+*.pfx
+*.secrets
+*.cred
+*.log

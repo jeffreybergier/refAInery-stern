@@ -17,3 +17,7 @@
 *.secrets
 *.cred
 *.log
+__pycache__/
+*.whl
+*.toml
+!systemd/stern-watch@.service

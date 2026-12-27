@@ -1,0 +1,26 @@
+[Unit]
+Description=STERN VPN lifecycle for %i
+Wants=strongswan.service
+After=strongswan.service network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/sternctl watch %i
+ExecStopPost=/usr/bin/systemctl --no-block stop stern@%i.service
+Restart=always
+RestartSec=5s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

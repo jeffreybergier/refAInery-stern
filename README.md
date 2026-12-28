@@ -65,7 +65,8 @@ Files under `templates/` use `@NAME@` markers. Supply trusted values and render 
 Keep these settings consistent across templates:
 
 - `DEVICE` is a logical name, not a credential. `VPN_ID` identifies the authenticated client; `VPN_CHILD` names the child security association. `REQID` must match the firewall's IPsec policy selector.
-- `GATEWAY_IP`, `CLIENT_PUBLIC_IP` and `WAN` describe the VPN endpoints and uplink. `VPN_IP` is the client's assigned address. `LINK_HOST` and `LINK_NODE` are opposite ends of a dedicated transit subnet. Choose an unused `HOST_VETH` name and routing `TABLE`.
+- `GATEWAY_IP` and `WAN` identify the gateway's public address and uplink. The VPN uses `remote_addrs = %any` so clients can reconnect from different Wi-Fi networks and hotspots. Both the pre-shared key and XAuth are still required.
+- `VPN_IP` is the client's assigned tunnel address. `LINK_HOST` and `LINK_NODE` are opposite ends of a dedicated transit subnet. Choose an unused `HOST_VETH` name and routing `TABLE`.
 - `NODE_IP` and `MANAGEMENT_IP` are distinct tailnet identities. `TAILNET_CIDR`, `MAGIC_DNS` and `TAILNET_DOMAIN` drive split routing and name resolution. Provide an independent bootstrap resolver file for the namespace rather than relying on the management daemon.
 - `EXCLUDED_DESTINATIONS` is an nftables list of networks the namespace must not reach through its public transport. Include private, reserved, link-local, metadata and tailnet destinations.
 

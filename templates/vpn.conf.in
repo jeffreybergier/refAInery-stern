@@ -2,7 +2,7 @@ connections {
   @VPN_ID@ {
     version = 1
     local_addrs = @GATEWAY_IP@
-    remote_addrs = @CLIENT_PUBLIC_IP@
+    remote_addrs = %any
     proposals = aes256-sha1-modp2048,aes128-sha1-modp2048,aes256-sha1-modp1024,aes128-sha1-modp1024
     encap = yes
     dpd_delay = 30s
